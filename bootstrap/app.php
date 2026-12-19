@@ -12,6 +12,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Percayai reverse proxy Fly.io agar skema HTTPS & redirect terdeteksi benar
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO
+        );
+
         // Pengecualian CSRF untuk Webhook Xendit agar tidak diblokir Laravel
         $middleware->validateCsrfTokens(except: [
             'xendit/webhook',
